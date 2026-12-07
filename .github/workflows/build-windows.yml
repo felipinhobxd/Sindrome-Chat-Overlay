@@ -305,7 +305,7 @@ jobs:
           Set-Content release_notes.md -Value $notes -Encoding utf8
 
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: Sindrome Chat Overlay ${{ env.RELEASE_TAG }}
