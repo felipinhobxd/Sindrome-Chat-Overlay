@@ -2,14 +2,12 @@ from __future__ import annotations
 
 import unittest
 import wave
-from pathlib import Path
-
-from sindrome_overlay.sounds import SOUND_PRESETS
+from sindrome_overlay.sounds import SOUND_PRESETS, bundled_assets_dir
 
 
 class AudioAssetTests(unittest.TestCase):
     def test_all_notification_sounds_are_short_valid_waves(self) -> None:
-        assets = Path(__file__).resolve().parents[1] / "assets"
+        assets = bundled_assets_dir()
         expected = [item.asset_name for item in SOUND_PRESETS] + ["message.wav"]
         for filename in expected:
             with self.subTest(filename=filename):

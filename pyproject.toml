@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sindrome-chat-overlay"
-version = "1.9.3"
+version = "1.9.4"
 description = "Transparent Windows overlay that combines Twitch and YouTube live chat."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -22,6 +22,9 @@ sindrome-chat-overlay = "sindrome_overlay.app:run"
 
 [tool.setuptools.packages.find]
 include = ["sindrome_overlay*"]
+
+[tool.setuptools.package-data]
+sindrome_overlay = ["assets/*.svg", "assets/*.wav"]
 
 [tool.ruff]
 line-length = 100

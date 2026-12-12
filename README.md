@@ -163,7 +163,7 @@ The project does not currently sign its executables, so Windows may display **Un
 - Press `Ctrl + Shift + O`.
 - To reset settings, close the app and remove `%APPDATA%\SindromeChatOverlay\settings.json`.
 
-If Windows reports that the global shortcut is unavailable, another program has already registered `Ctrl + Shift + O`. Close or reconfigure that program. Until the conflict is removed, the app provides a focused-window fallback and shows a tray warning.
+If `Ctrl + Shift + O` is occupied, the overlay tries `Ctrl + Shift + F10` and displays the active shortcut. If neither global shortcut is available, use the system tray to unlock the overlay.
 
 ## Manual live-stream QA
 
@@ -196,7 +196,7 @@ dist\SindromeChatOverlay.exe
 The release workflow uses [Inno Setup](https://jrsoftware.org/isinfo.php) and `installer/SindromeChatOverlay.iss` to create the installer. After building the portable executable, a local installer can be compiled with:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.9.3 installer\SindromeChatOverlay.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.9.4 installer\SindromeChatOverlay.iss
 ```
 
 The installer uses a stable application ID, supports in-place upgrades, installs per user without requiring administrator access, creates shortcuts, and includes an uninstaller.

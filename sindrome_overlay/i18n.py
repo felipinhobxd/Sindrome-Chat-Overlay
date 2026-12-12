@@ -23,7 +23,8 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "card_theme_light": "Light",
         "sound": "Sound",
         "global_shortcut_hint": (
-            "Global shortcut: Ctrl + Shift + O locks or unlocks mouse clicks on the overlay."
+            "Global shortcut: Ctrl + Shift + O toggles mouse clicks. "
+            "If it is taken, Windows tries Ctrl + Shift + F10."
         ),
         "restore_defaults": "Restore defaults",
         "save": "Save",
@@ -120,26 +121,26 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "disabled": "disabled",
         "clear_messages": "Clear messages",
         "open_settings": "Open settings",
-        "lock_clicks": "Lock mouse clicks (Ctrl+Shift+O)",
-        "unlock_clicks": "Unlock mouse clicks (Ctrl+Shift+O)",
+        "lock_clicks": "Lock mouse clicks ({shortcut})",
+        "unlock_clicks": "Unlock mouse clicks ({shortcut})",
         "close": "Close",
         "drag_overlay_hint": "Drag here to move the overlay",
         "empty_state": (
             "Waiting for messages…\n\n"
             "Twitch and YouTube will appear together here.\n"
-            "Ctrl + Shift + O locks or unlocks mouse clicks."
+            "{shortcut} locks or unlocks mouse clicks."
         ),
         "show_hide": "Show / hide",
         "settings": "Settings",
         "quit": "Quit",
         "locked_title": "Overlay locked",
         "locked_message": (
-            "Press Ctrl + Shift + O or use the system tray icon to unlock mouse clicks."
+            "Press {shortcut} or use the system tray icon to unlock mouse clicks."
         ),
         "hotkey_unavailable_title": "Global shortcut unavailable",
         "hotkey_unavailable_message": (
-            "Another program is using Ctrl + Shift + O. The shortcut will work only while "
-            "Sindrome Chat Overlay is active until the conflict is removed."
+            "Use the system tray to unlock the overlay. Ctrl + Shift + O works only "
+            "while the overlay is active."
         ),
         "update_available_title": "Update available",
         "update_available_message": (
@@ -231,7 +232,8 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "card_theme_light": "Claro",
         "sound": "Som",
         "global_shortcut_hint": (
-            "Atalho global: Ctrl + Shift + O bloqueia ou desbloqueia os cliques no overlay."
+            "Atalho global: Ctrl + Shift + O bloqueia ou libera os cliques. "
+            "Se estiver ocupado, o Windows tenta Ctrl + Shift + F10."
         ),
         "restore_defaults": "Restaurar padrão",
         "save": "Salvar",
@@ -330,24 +332,24 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "disabled": "desativado",
         "clear_messages": "Limpar mensagens",
         "open_settings": "Abrir configurações",
-        "lock_clicks": "Bloquear cliques (Ctrl+Shift+O)",
-        "unlock_clicks": "Desbloquear cliques (Ctrl+Shift+O)",
+        "lock_clicks": "Bloquear cliques ({shortcut})",
+        "unlock_clicks": "Desbloquear cliques ({shortcut})",
         "close": "Fechar",
         "drag_overlay_hint": "Arraste aqui para mover o overlay",
         "empty_state": (
             "Aguardando mensagens…\n\n"
             "Twitch e YouTube aparecerão juntos aqui.\n"
-            "Ctrl + Shift + O bloqueia ou libera os cliques."
+            "{shortcut} bloqueia ou libera os cliques."
         ),
         "show_hide": "Mostrar / ocultar",
         "settings": "Configurações",
         "quit": "Sair",
         "locked_title": "Overlay bloqueado",
-        "locked_message": ("Use Ctrl + Shift + O ou o ícone ao lado do relógio para desbloquear."),
+        "locked_message": "Use {shortcut} ou o ícone ao lado do relógio para desbloquear.",
         "hotkey_unavailable_title": "Atalho global indisponível",
         "hotkey_unavailable_message": (
-            "Outro programa está usando Ctrl + Shift + O. Até o conflito ser removido, o "
-            "atalho funcionará somente quando o Sindrome Chat Overlay estiver ativo."
+            "Use o ícone ao lado do relógio para desbloquear. Ctrl + Shift + O "
+            "funciona apenas enquanto o overlay está ativo."
         ),
         "update_available_title": "Atualização disponível",
         "update_available_message": (

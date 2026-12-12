@@ -58,6 +58,7 @@ public final class MainActivity extends AppCompatActivity implements ChatBus.Lis
 
     @Override protected void onStart() {
         super.onStart();
+        OverlayService.setAppActivityVisible(true);
         ChatBus.register(this);
     }
 
@@ -65,12 +66,13 @@ public final class MainActivity extends AppCompatActivity implements ChatBus.Lis
         super.onResume();
         if (pendingOverlay && Settings.canDrawOverlays(this)) {
             pendingOverlay = false;
-            send(OverlayService.ACTION_SHOW);
+            enableOverlay();
         }
     }
 
     @Override protected void onStop() {
         ChatBus.unregister(this);
+        OverlayService.setAppActivityVisible(false);
         super.onStop();
     }
 
@@ -122,7 +124,7 @@ public final class MainActivity extends AppCompatActivity implements ChatBus.Lis
         actions.addView(overlayButton, new LinearLayout.LayoutParams(0, dp(52), 1));
         Button clear = new Button(this);
         clear.setText("⌫");
-        clear.setContentDescription(getString(R.string.action_stop));
+        clear.setContentDescription(getString(R.string.clear_chat));
         clear.setOnClickListener(view -> ChatBus.clearAll());
         actions.addView(clear, new LinearLayout.LayoutParams(dp(58), dp(52)));
         root.addView(actions);
@@ -170,7 +172,12 @@ public final class MainActivity extends AppCompatActivity implements ChatBus.Lis
                     .show();
             return;
         }
+        enableOverlay();
+    }
+
+    private void enableOverlay() {
         send(OverlayService.ACTION_SHOW);
+        Toast.makeText(this, R.string.overlay_available_outside_app, Toast.LENGTH_SHORT).show();
     }
 
     private void launchOverlayPermissionSettings() {
@@ -193,7 +200,7 @@ public final class MainActivity extends AppCompatActivity implements ChatBus.Lis
         if (!pendingOverlay) return;
         if (Settings.canDrawOverlays(this)) {
             pendingOverlay = false;
-            send(OverlayService.ACTION_SHOW);
+            enableOverlay();
             return;
         }
         pendingOverlay = false;

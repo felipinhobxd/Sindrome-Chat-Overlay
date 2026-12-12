@@ -11,6 +11,8 @@ MOD_CONTROL = 0x0002
 MOD_SHIFT = 0x0004
 MOD_NOREPEAT = 0x4000
 VK_O = 0x4F
+VK_F10 = 0x79
+ERROR_HOTKEY_ALREADY_REGISTERED = 1409
 DEFAULT_HOTKEY_ID = 0x5343
 
 GWL_EXSTYLE = -20
@@ -50,6 +52,7 @@ class WindowsGlobalHotkey:
         hotkey_id: int = DEFAULT_HOTKEY_ID,
         modifiers: int = MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT,
         virtual_key: int = VK_O,
+        fallback_virtual_key: int | None = None,
     ) -> None:
         self.callback = callback
         self.log = logger
@@ -57,6 +60,8 @@ class WindowsGlobalHotkey:
         self.hotkey_id = hotkey_id
         self.modifiers = modifiers
         self.virtual_key = virtual_key
+        self.fallback_virtual_key = fallback_virtual_key
+        self.active_virtual_key: int | None = None
         self.registered_hwnd: int | None = None
         self.last_error = 0
 
@@ -71,21 +76,33 @@ class WindowsGlobalHotkey:
         if self.registered_hwnd == hwnd:
             return True
         self.unregister()
+        if self._register_key(self.user32, hwnd, self.virtual_key):
+            return True
+        if (
+            self.last_error == ERROR_HOTKEY_ALREADY_REGISTERED
+            and self.fallback_virtual_key is not None
+            and self._register_key(self.user32, hwnd, self.fallback_virtual_key)
+        ):
+            return True
+        self.log.warning("Unable to register the global hotkey (Win32 error %s).", self.last_error)
+        return False
+
+    def _register_key(self, user32: Any, hwnd: int, virtual_key: int) -> bool:
         _set_last_error(0)
         registered = bool(
-            self.user32.RegisterHotKey(
+            user32.RegisterHotKey(
                 hwnd,
                 self.hotkey_id,
                 self.modifiers,
-                self.virtual_key,
+                virtual_key,
             )
         )
         if registered:
             self.registered_hwnd = hwnd
+            self.active_virtual_key = virtual_key
             self.last_error = 0
             return True
         self.last_error = _get_last_error()
-        self.log.warning("Unable to register the global hotkey (Win32 error %s).", self.last_error)
         return False
 
     def unregister(self) -> None:
@@ -93,6 +110,7 @@ class WindowsGlobalHotkey:
             return
         self.user32.UnregisterHotKey(self.registered_hwnd, self.hotkey_id)
         self.registered_hwnd = None
+        self.active_virtual_key = None
 
     def dispatch(self, message: int, wparam: int) -> bool:
         if not self.is_registered or message != WM_HOTKEY or int(wparam) != self.hotkey_id:

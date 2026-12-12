@@ -6,12 +6,39 @@ import static org.junit.Assert.assertNotNull;
 import com.sindromegames.chatoverlay.model.ChatMessage;
 import com.sindromegames.chatoverlay.net.JsonTools;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class YouTubeParserTest {
+    @Test public void reportsAuthorModerationInReplayAndIgnoresInvalidIds() throws Exception {
+        List<String> deleted = new ArrayList<>();
+        YouTubeProvider provider = new YouTubeProvider(new ProviderCallback() {
+            @Override public void onMessage(ChatMessage message) {}
+            @Override public void onDelete(String platform, String messageId) {}
+            @Override public void onDeleteUser(String platform, String userId) {
+                deleted.add(platform + ":" + userId);
+            }
+            @Override public void onClear(String platform) {}
+            @Override public void onStatus(String platform, String status, YouTubeMode mode) {}
+        }, "", "", "en");
+
+        provider.parseActions(new JSONArray("""
+                [
+                    {"markChatItemsByAuthorAsDeletedAction":{"externalChannelId":123}},
+                    {"markChatItemsByAuthorAsDeletedAction":{"externalChannelId":" "}},
+                    {"replayChatItemAction":{"actions":[
+                        {"markChatItemsByAuthorAsDeletedAction":{"externalChannelId":"UC123"}}
+                    ]}}
+                ]
+                """));
+
+        assertEquals(List.of("youtube:UC123"), deleted);
+    }
+
     @Test public void extractsBalancedInitialJson() {
         String html = "before var ytInitialData = {\"nested\":{\"text\":\"} still text\"},"
                 + "\"videoId\":\"dQw4w9WgXcQ\"}; after";

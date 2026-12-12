@@ -128,7 +128,9 @@ class GameProfileTests(unittest.TestCase):
         foreground = FakeWindows()
         foreground.foreground = os.getpid()
         detector.user32 = foreground
-        bindings = {normalize_game_path(sys.executable): "builtin:compact_fps"}
+        # Windows reports the base executable behind the venv redirector.
+        executable = getattr(sys, "_base_executable", sys.executable)
+        bindings = {normalize_game_path(executable): "builtin:compact_fps"}
         self.assertEqual(detector.profile(bindings), "builtin:compact_fps")
         foreground.foreground = 0
         self.assertEqual(detector.profile(bindings), "builtin:compact_fps")

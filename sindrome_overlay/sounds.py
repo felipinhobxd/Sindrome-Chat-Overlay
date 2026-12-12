@@ -42,7 +42,7 @@ def normalize_sound_id(value: object, default: str) -> str:
 
 
 def bundled_assets_dir() -> Path:
-    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
+    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
     return root / "assets"
 
 

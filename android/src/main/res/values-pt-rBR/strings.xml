@@ -27,6 +27,8 @@
     <string name="action_hide">Ocultar</string>
     <string name="action_unlock">Desbloquear</string>
     <string name="action_stop">Parar</string>
+    <string name="clear_chat">Limpar chat</string>
+    <string name="overlay_available_outside_app">O overlay aparece quando você muda para outro app.</string>
     <string name="notification_channel_name">Overlay de chat ao vivo</string>
     <string name="notification_channel_description">Mantém o chat da Twitch e YouTube conectado e controla o overlay flutuante.</string>
     <string name="notification_title">Sindrome Chat Overlay está ativo</string>

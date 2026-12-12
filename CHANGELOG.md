@@ -8,6 +8,22 @@ and add the section **before** publishing the version bump.
 
 ## [Unreleased]
 
+## [1.9.4] - 2026-12-12
+
+### Android
+
+- Fixed a crash when opening Settings, which prevented changing chat channels.
+- Pause the floating window while the full-screen chat or Settings is open. It returns when switching to another app.
+- Skip message rendering for hidden chat views.
+- Corrected the accessible label for clearing the chat.
+- Apply YouTube author-wide moderation in compatibility mode.
+
+### Windows and packaging
+
+- Use `Ctrl + Shift + F10` when another app is using the default global shortcut.
+- Include the icon and notification sounds in Python installations.
+- Make the native Windows tests work with virtual environments and handle reserved shortcuts.
+
 ## [1.9.3] - 2026-11-09
 
 ### Windows and OBS

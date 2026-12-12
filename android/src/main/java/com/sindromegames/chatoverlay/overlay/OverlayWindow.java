@@ -33,6 +33,7 @@ public final class OverlayWindow {
     private ChatListView chat;
     private TextView headerTitle;
     private AppSettings settings;
+    private boolean appActivityVisible;
 
     public OverlayWindow(Context context, Runnable stateChanged) {
         this.context = context.getApplicationContext();
@@ -43,6 +44,11 @@ public final class OverlayWindow {
 
     public boolean isVisible() { return root != null; }
 
+    void setAppActivityVisible(boolean visible) {
+        appActivityVisible = visible;
+        if (root != null) root.setVisibility(visible ? View.GONE : View.VISIBLE);
+    }
+
     public void show() {
         if (windowManager == null || !Settings.canDrawOverlays(context)) return;
         // Retry a detach that previously failed with an unknown error, so a
@@ -51,6 +57,7 @@ public final class OverlayWindow {
         if (root != null) return;
         settings = AppSettings.load(context);
         root = buildView();
+        setAppActivityVisible(appActivityVisible);
         parameters = new WindowManager.LayoutParams(settings.overlayWidth, settings.overlayHeight,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 baseFlags(), PixelFormat.TRANSLUCENT);
