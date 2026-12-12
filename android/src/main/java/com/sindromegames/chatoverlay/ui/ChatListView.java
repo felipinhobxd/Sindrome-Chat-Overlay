@@ -36,6 +36,7 @@ public final class ChatListView extends RecyclerView implements ChatBus.Listener
         setClipToPadding(false);
         setPadding(dp(3), dp(3), dp(3), dp(8));
         setItemAnimator(null);
+        setHasFixedSize(true);
         setItemViewCacheSize(8);
         getRecycledViewPool().setMaxRecycledViews(TYPE_MESSAGE, 16);
 
@@ -56,26 +57,35 @@ public final class ChatListView extends RecyclerView implements ChatBus.Listener
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (!registered) {
-            registered = true;
-            ChatBus.register(this);
-        }
+        updateRegistration(isShown() && getWindowVisibility() == VISIBLE);
+    }
+
+    @Override public void onVisibilityAggregated(boolean visible) {
+        super.onVisibilityAggregated(visible);
+        updateRegistration(visible && isAttachedToWindow());
     }
 
     @Override protected void onDetachedFromWindow() {
-        if (registered) {
-            registered = false;
-            ChatBus.unregister(this);
-        }
-        removeCallbacks(scrollToEnd);
-        scrollScheduled = false;
+        updateRegistration(false);
         super.onDetachedFromWindow();
+    }
+
+    private void updateRegistration(boolean visible) {
+        if (visible == registered) return;
+        registered = visible;
+        if (visible) {
+            settings = AppSettings.load(getContext());
+            ChatBus.register(this);
+        } else {
+            ChatBus.unregister(this);
+            removeCallbacks(scrollToEnd);
+            scrollScheduled = false;
+        }
     }
 
     public void refreshSettings() {
         settings = AppSettings.load(getContext());
-        messageAdapter.replace(ChatBus.snapshot());
-        scrollIfNeeded();
+        if (registered) onHistoryChanged(ChatBus.snapshot());
     }
 
     @Override public void onInitial(List<ChatMessage> initial, ChatBus.State state) {

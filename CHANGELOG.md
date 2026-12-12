@@ -14,6 +14,7 @@ and add the section **before** publishing the version bump.
 
 - Fixed a crash when opening Settings, which prevented changing chat channels.
 - Pause the floating window while the full-screen chat or Settings is open. It returns when switching to another app.
+- Skip message rendering for hidden chat views.
 - Corrected the accessible label for clearing the chat.
 - Apply YouTube author-wide moderation in compatibility mode.
 
