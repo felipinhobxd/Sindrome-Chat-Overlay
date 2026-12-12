@@ -28,6 +28,8 @@
     <string name="action_hide">Hide</string>
     <string name="action_unlock">Unlock</string>
     <string name="action_stop">Stop</string>
+    <string name="clear_chat">Clear chat</string>
+    <string name="overlay_available_outside_app">The overlay appears when you switch to another app.</string>
     <string name="notification_channel_name">Live chat overlay</string>
     <string name="notification_channel_description">Keeps Twitch and YouTube chat connected and controls the floating overlay.</string>
     <string name="notification_title">Sindrome Chat Overlay is active</string>

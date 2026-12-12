@@ -2,11 +2,12 @@ from pathlib import Path
 
 root = Path(SPECPATH)
 icon = root / "assets" / "app.ico"
-datas = [(str(root / "assets" / "icon.svg"), "assets")]
+runtime_assets = root / "sindrome_overlay" / "assets"
+datas = [(str(runtime_assets / "icon.svg"), "assets")]
 runtime_icon = root / "assets" / "icon.png"
 if runtime_icon.exists():
     datas.append((str(runtime_icon), "assets"))
-for notification_sound in sorted((root / "assets").glob("notification-*.wav")):
+for notification_sound in sorted(runtime_assets.glob("notification-*.wav")):
     datas.append((str(notification_sound), "assets"))
 
 a = Analysis(

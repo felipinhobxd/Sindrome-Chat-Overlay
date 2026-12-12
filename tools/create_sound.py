@@ -162,7 +162,8 @@ def create_notification_sounds(destination: Path) -> list[Path]:
 
 
 def main() -> None:
-    destination = Path(__file__).resolve().parents[1] / "assets"
+    root = Path(__file__).resolve().parents[1]
+    destination = root / "sindrome_overlay" / "assets"
     generated = create_notification_sounds(destination)
     print(f"Generated {len(generated)} notification sound files in {destination}")
 

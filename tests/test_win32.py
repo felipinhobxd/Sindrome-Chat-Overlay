@@ -3,8 +3,10 @@ from __future__ import annotations
 import logging
 import sys
 import unittest
+from unittest.mock import patch
 
 from sindrome_overlay.win32 import (
+    ERROR_HOTKEY_ALREADY_REGISTERED,
     GWL_EXSTYLE,
     HWND_NOTOPMOST,
     HWND_TOPMOST,
@@ -12,6 +14,7 @@ from sindrome_overlay.win32 import (
     MOD_NOREPEAT,
     MOD_SHIFT,
     VK_O,
+    VK_F10,
     WM_HOTKEY,
     WINDOW_STATE_FLAGS,
     WS_EX_LAYERED,
@@ -61,6 +64,21 @@ class FakeOverlayUser32:
 
 
 class WindowsGlobalHotkeyTests(unittest.TestCase):
+    def test_uses_alternative_when_default_is_taken(self) -> None:
+        user32 = FakeUser32()
+        hotkey = WindowsGlobalHotkey(
+            lambda: None, logging.getLogger("test"), user32=user32, fallback_virtual_key=VK_F10
+        )
+        with (
+            patch.object(user32, "RegisterHotKey", side_effect=[False, True]) as register,
+            patch("sindrome_overlay.win32._get_last_error", return_value=ERROR_HOTKEY_ALREADY_REGISTERED),
+        ):
+            self.assertTrue(hotkey.register(100))
+        self.assertEqual([call.args[-1] for call in register.call_args_list], [VK_O, VK_F10])
+        self.assertEqual(hotkey.active_virtual_key, VK_F10)
+        hotkey.unregister()
+        self.assertIsNone(hotkey.active_virtual_key)
+
     def test_registers_once_with_no_repeat_and_dispatches_once(self) -> None:
         calls: list[str] = []
         user32 = FakeUser32()
@@ -165,9 +183,14 @@ class WindowsOverlayControllerTests(unittest.TestCase):
 @unittest.skipUnless(sys.platform == "win32", "Requires the Windows RegisterHotKey API")
 class WindowsGlobalHotkeyNativeTests(unittest.TestCase):
     def test_real_register_and_unregister(self) -> None:
-        hotkey = WindowsGlobalHotkey(lambda: None, logging.getLogger("test"))
+        hotkey = WindowsGlobalHotkey(
+            lambda: None, logging.getLogger("test"), fallback_virtual_key=VK_F10
+        )
         try:
-            self.assertTrue(hotkey.register(0))
+            registered = hotkey.register(0)
+            if not registered and hotkey.last_error == ERROR_HOTKEY_ALREADY_REGISTERED:
+                self.skipTest("Both global test shortcuts are already registered")
+            self.assertTrue(registered)
             self.assertTrue(hotkey.is_registered)
         finally:
             hotkey.unregister()

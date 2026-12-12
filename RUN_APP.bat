@@ -23,7 +23,7 @@ if not exist ".venv\Scripts\python.exe" (
     call ".venv\Scripts\activate.bat"
 )
 
-if not exist "assets\message.wav" python tools\create_sound.py
+if not exist "sindrome_overlay\assets\message.wav" python tools\create_sound.py
 if errorlevel 1 goto :failed
 
 python main.py

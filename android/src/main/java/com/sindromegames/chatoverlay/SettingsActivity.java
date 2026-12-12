@@ -22,6 +22,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.sindromegames.chatoverlay.overlay.OverlayService;
 import androidx.core.content.ContextCompat;
 
 import com.sindromegames.chatoverlay.providers.YouTubeMode;
@@ -42,7 +44,7 @@ public final class SettingsActivity extends AppCompatActivity {
     private String originalKey;
     private KeyState keyState = KeyState.UNCHANGED;
     private final YouTubeKeyValidator validator = new YouTubeKeyValidator();
-    private final NotificationSoundPlayer soundPlayer = new NotificationSoundPlayer(this);
+    private NotificationSoundPlayer soundPlayer;
     private final Handler debounce = new Handler(Looper.getMainLooper());
     private Runnable pendingValidation;
 
@@ -61,12 +63,23 @@ public final class SettingsActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         AppSettings.applyLocale(this);
         super.onCreate(savedInstanceState);
+        soundPlayer = new NotificationSoundPlayer(this);
         settings = AppSettings.load(this);
         secureStore = new SecureStore(this);
         originalKey = secureStore.readApiKey();
         buildUi();
         bindValues();
         renderMode();
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        OverlayService.setAppActivityVisible(true);
+    }
+
+    @Override protected void onStop() {
+        OverlayService.setAppActivityVisible(false);
+        super.onStop();
     }
 
     @Override protected void onDestroy() {

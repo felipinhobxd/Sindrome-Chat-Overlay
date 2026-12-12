@@ -31,9 +31,19 @@ public final class OverlayService extends Service {
     private static final String TAG = "OverlayService";
     private static final String CHANNEL = "chat_overlay";
     private static final int NOTIFICATION_ID = 7301;
+    // Activity and service lifecycle callbacks share the main thread.
+    private static int visibleActivities;
+    private static OverlayService activeService;
 
     private ChatEngine engine;
     private OverlayWindow overlay;
+
+    public static void setAppActivityVisible(boolean visible) {
+        visibleActivities += visible ? 1 : -1;
+        if (activeService != null) {
+            activeService.overlay.setAppActivityVisible(visibleActivities > 0);
+        }
+    }
 
     @Override public void onCreate() {
         super.onCreate();
@@ -41,6 +51,8 @@ public final class OverlayService extends Service {
             createNotificationChannel();
             engine = new ChatEngine(this);
             overlay = new OverlayWindow(this, this::refreshNotification);
+            overlay.setAppActivityVisible(visibleActivities > 0);
+            activeService = this;
         } catch (RuntimeException failure) {
             Log.e(TAG, "Unable to initialize overlay service", failure);
             stopSelf();
@@ -105,6 +117,7 @@ public final class OverlayService extends Service {
     }
 
     @Override public void onDestroy() {
+        if (activeService == this) activeService = null;
         if (overlay != null) {
             try { overlay.hide(); } catch (RuntimeException failure) {
                 Log.w(TAG, "Unable to hide overlay during shutdown", failure);

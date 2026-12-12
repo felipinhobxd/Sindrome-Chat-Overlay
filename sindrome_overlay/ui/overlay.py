@@ -6,7 +6,6 @@ import sys
 import threading
 import time
 from collections import deque
-from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QProcess, Qt, QTimer, QUrl
 from PySide6.QtGui import (
@@ -45,7 +44,7 @@ from ..providers import TwitchProvider, YouTubeProvider
 from ..providers.base import BaseProvider
 from ..provider_event_queue import ProviderEventQueue
 from ..settings import Settings, SettingsStore
-from ..sounds import NotificationSoundPlayer
+from ..sounds import NotificationSoundPlayer, bundled_assets_dir
 from ..updates import (
     UpdateChecker,
     UpdateCheckResult,
@@ -53,15 +52,10 @@ from ..updates import (
     UpdateDownloadResult,
     UpdateInfo,
 )
-from ..win32 import WindowsGlobalHotkey, WindowsOverlayController, native_message_values
+from ..win32 import VK_F10, WindowsGlobalHotkey, WindowsOverlayController, native_message_values
 from .settings_dialog import SettingsDialog
 from .theme import build_stylesheet
 from .twitch_assets import TwitchAssetCache
-
-
-def resource_path(relative: str) -> Path:
-    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
-    return root / relative
 
 
 class DragHeader(QFrame):
@@ -128,7 +122,9 @@ class OverlayShell(QMainWindow):
         )
         self._shutting_down = False
         self._first_lock_notice = True
-        self.global_hotkey = WindowsGlobalHotkey(self.toggle_click_through, logger)
+        self.global_hotkey = WindowsGlobalHotkey(
+            self.toggle_click_through, logger, fallback_virtual_key=VK_F10
+        )
         self.native_window = WindowsOverlayController(logger)
         self._fallback_shortcut: QShortcut | None = None
         self._hotkey_warning_shown = False
@@ -146,9 +142,10 @@ class OverlayShell(QMainWindow):
         self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setMinimumSize(300, 240)
         self.setWindowTitle("Sindrome Chat Overlay")
-        icon_path = resource_path("assets/icon.png")
+        assets = bundled_assets_dir()
+        icon_path = assets / "icon.png"
         if not icon_path.exists():
-            icon_path = resource_path("assets/icon.svg")
+            icon_path = assets / "icon.svg"
         icon = QIcon(str(icon_path))
         self.setWindowIcon(icon)
 
@@ -208,13 +205,18 @@ class OverlayShell(QMainWindow):
     def _register_global_hotkey(self) -> None:
         if self._shutting_down:
             return
+        previous_key = self.global_hotkey.active_virtual_key
         if sys.platform == "win32" and self.global_hotkey.register(int(self.winId())):
             if self._fallback_shortcut is not None:
                 self._fallback_shortcut.setEnabled(False)
                 self._fallback_shortcut.deleteLater()
                 self._fallback_shortcut = None
             self._hotkey_warning_shown = False
+            if self.global_hotkey.active_virtual_key != previous_key:
+                self._retranslate_ui()
             return
+        if previous_key is not None:
+            self._retranslate_ui()
         if self._fallback_shortcut is None:
             shortcut = QShortcut(QKeySequence("Ctrl+Shift+O"), self)
             shortcut.setContext(Qt.ApplicationShortcut)
@@ -623,6 +625,12 @@ class OverlayShell(QMainWindow):
         self.tray = tray
 
     def _text(self, key: str, **values) -> str:
+        if key in {"empty_state", "lock_clicks", "unlock_clicks", "locked_message"}:
+            values["shortcut"] = (
+                "Ctrl + Shift + F10"
+                if self.global_hotkey.active_virtual_key == VK_F10
+                else "Ctrl + Shift + O"
+            )
         return tr(self.settings.language, key, **values)
 
     def _retranslate_ui(self, *, reset_statuses: bool = False) -> None:

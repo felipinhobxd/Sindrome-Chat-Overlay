@@ -380,7 +380,7 @@ public final class YouTubeProvider extends ChatProvider {
         } catch (JSONException ignored) { return ""; }
     }
 
-    private void parseActions(JSONArray actions) {
+    void parseActions(JSONArray actions) {
         if (actions == null) return;
         for (int index = 0; index < actions.length(); index++) {
             JSONObject action = actions.optJSONObject(index);
@@ -392,6 +392,11 @@ public final class YouTubeProvider extends ChatProvider {
             if (deleted != null) {
                 String id = deleted.optString("targetItemId", "");
                 if (!id.isEmpty()) callback.onDelete("youtube", id);
+            }
+            JSONObject deletedAuthor = action.optJSONObject("markChatItemsByAuthorAsDeletedAction");
+            if (deletedAuthor != null && deletedAuthor.opt("externalChannelId") instanceof String id
+                    && !id.trim().isEmpty()) {
+                callback.onDeleteUser("youtube", id.trim());
             }
             JSONObject add = action.optJSONObject("addChatItemAction");
             JSONObject item = add == null ? null : add.optJSONObject("item");

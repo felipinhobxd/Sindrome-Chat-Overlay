@@ -81,13 +81,12 @@ class WindowsUiSmokeTests(unittest.TestCase):
             reopened.close()
 
     def test_message_card_renders_cached_emote_badge_and_coloured_author(self) -> None:
-        from pathlib import Path
-
         from PySide6.QtCore import QObject, QUrl, Signal
         from PySide6.QtWidgets import QApplication, QLabel
 
         from sindrome_overlay.models import ChatBadge, ChatEmote, ChatMessage
         from sindrome_overlay.settings import Settings
+        from sindrome_overlay.sounds import bundled_assets_dir
         from sindrome_overlay.ui.message_card import (
             EmoteMessageLabel,
             MessageCard,
@@ -109,7 +108,7 @@ class WindowsUiSmokeTests(unittest.TestCase):
                 return self.source
 
         app = QApplication.instance() or QApplication([])
-        image_source = QUrl.fromLocalFile(str(Path("assets/icon.svg").resolve())).toString()
+        image_source = QUrl.fromLocalFile(str(bundled_assets_dir() / "icon.svg")).toString()
         cache = FakeAssetCache(image_source)
         message = ChatMessage(
             "twitch",

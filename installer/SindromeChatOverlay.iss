@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.9.2"
+  #define AppVersion "1.9.4"
 #endif
 
 #define AppName "Sindrome Chat Overlay"
